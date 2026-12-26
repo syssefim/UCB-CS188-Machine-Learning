@@ -1,4 +1,4 @@
-# (CS 188) Project 5: Machine Learning
+# (CS 188) Project 5: Machine Learning 
 
 
 
@@ -7,9 +7,11 @@
 
 
 
-## Introduction
+## Introduction ᗧ · · · 👻
 
-Project 5 from UC Berkeley CS188 (Fall 2026).
+My solutions to Project 5 (Machine Learning) from UC Berkeley's CS 188, Fall 2026. The project uses PyTorch to build a perceptron and neural networks for regression, digit classification, and language identification, along with a convolutional network and an attention layer.
+
+To view the full project requirements, clone the repo and open [`project_requirements.html`](project_requirements.html) in a browser.
 
 
 
@@ -136,16 +138,6 @@ After the RNN has processed the full length of the input, it has encoded the arb
 
 Although the above equations are in terms of a single word, in practice you must use batches of words for efficiency. For simplicity, our code in the project ensures that all words within a single batch have the same length. In batched form, a hidden state $h_i$ is replaced with the matrix $H_i$ of dimensionality `batch_size` by `d`.
 
-### Design Tips
-
-The design of the recurrent function $f(\cdot, \cdot)$ is the primary challenge for this task. Here are some tips:
-
-- The input characters are one-hot encoded with dimensionality `self.num_chars`, i.e. a vector with a 1 at index 0 represents the letter `a`.
-- Start with an architecture $f_{\text{initial}}(x)$ of your choice similar to the previous questions, as long as it has at least one non-linearity.
-- You should use the following method of constructing $f(\cdot, \cdot)$ given $f_{\text{initial}}(x)$. The first transformation layer of $f_{\text{initial}}$ will begin by multiplying the vector $x_0$ by some weight matrix $\mathbf{W_x}$ to produce $z_0 = x_0 \cdot \mathbf{W_x}$. For subsequent letters, you should replace this computation with $z_i=x_i \cdot \mathbf{W_x} + h_i \cdot \mathbf{W_{\text{hidden}}}$ using an addition operation. In other words, you should replace a computation of the form `z0 = self.Layer1(x, W)` with a computation of the form `self.Layer1(x) + self.Layer2(x)`.
-- If done correctly, the resulting function $f(x_i, h_i) = g(z_i) = g(z_{x_i, h_i})$ will be non-linear in both $x$ and $h$.
-- The hidden size `d` should be sufficiently large.
-- Start with a shallow network for $f$, and figure out good values for the hidden size and learning rate before you make the network deeper. If you start with a deep network right away you will have exponentially more hyperparameter combinations, and getting any single hyperparameter wrong can cause your performance to suffer dramatically.
 
 ### Your task
 
@@ -249,6 +241,18 @@ Here, $Q, K, V$ are all input matrices, not necessarily vectors. In our case, we
 
 Additionally, you will be applying a mask(represented by $M$) to your attention layer. A mask is a boolean matrix which controls which elements in our input that our neural network can look at. In this case we want to implement a causal mask, which prevents the neural network from “looking ahead” to future terms when processing a sequence of characters. More information on how to do this can be found in the skeleton code.
 
+
+---
+
+<div align="center">
+  <p>
+    Serafim Sharkov • 2026
+  </p>
+  <p>
+    <a href="https://github.com/syssefim">GitHub</a> • 
+    <a href="https://www.linkedin.com/in/serafim-sharkov/">LinkedIn</a>
+  </p>
+</div>
 
 
 
