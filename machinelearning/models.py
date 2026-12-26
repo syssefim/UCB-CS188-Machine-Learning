@@ -43,6 +43,8 @@ class PerceptronModel(Module):
 
         "*** YOUR CODE HERE ***"
 
+        self.w = Parameter(ones(1, dimensions))
+
 
     def get_weights(self):
         """
@@ -62,6 +64,7 @@ class PerceptronModel(Module):
         """
         "*** YOUR CODE HERE ***"
 
+        return tensordot(x, self.w, dims=([1], [1]))
         
 
     def get_prediction(self, x):
@@ -74,6 +77,10 @@ class PerceptronModel(Module):
 
         "*** YOUR CODE HERE ***"
 
+        if score.item() >= 0:
+            return 1
+        else:
+            return -1
 
 
 class RegressionModel(Module):
@@ -87,6 +94,9 @@ class RegressionModel(Module):
         # Initialize your model parameters here
         "*** YOUR CODE HERE ***"
         super().__init__()
+        self.layer1 = Linear(1, 256)
+        self.layer2 = Linear(256, 256)
+        self.layer3 = Linear(256, 1)
    
 
     def forward(self, x):
@@ -99,6 +109,11 @@ class RegressionModel(Module):
             A node with shape (batch_size x 1) containing predicted y-values
         """
         "*** YOUR CODE HERE ***"
+        x = relu(self.layer1(x))
+        x = relu(self.layer2(x))
+        return self.layer3(x)
+
+
 
 
 class DigitClassificationModel(Module):
@@ -123,6 +138,10 @@ class DigitClassificationModel(Module):
         output_size = 10
         "*** YOUR CODE HERE ***"
 
+        self.layer1 = Linear(input_size, 256)
+        self.layer2 = Linear(256, 128)
+        self.layer3 = Linear(128, output_size)
+
 
     def forward(self, x):
         """
@@ -139,6 +158,11 @@ class DigitClassificationModel(Module):
                 (also called logits)
         """
         """ YOUR CODE HERE """
+
+        x = relu(self.layer1(x))      
+        x = relu(self.layer2(x))  
+
+        return self.layer3(x)
 
 
 
@@ -161,6 +185,11 @@ class LanguageIDModel(Module):
         super(LanguageIDModel, self).__init__()
         "*** YOUR CODE HERE ***"
         # Initialize your model parameters here
+
+        hidden_size = 256
+        self.input_layer = Linear(self.num_chars, hidden_size)   
+        self.hidden_layer = Linear(hidden_size, hidden_size)     
+        self.output_layer = Linear(hidden_size, len(self.languages))
 
 
 
@@ -195,6 +224,14 @@ class LanguageIDModel(Module):
         """
         "*** YOUR CODE HERE ***"
 
+        h = relu(self.input_layer(xs[0]))
+
+        for x in xs[1:]:
+            h_new = relu(self.input_layer(x) + self.hidden_layer(h))
+            is_letter = x.sum(dim=1, keepdim=True)      
+            h = is_letter * h_new + (1 - is_letter) * h
+        return self.output_layer(h)
+
 
 
 def Convolve(input: tensor, weight: tensor):
@@ -217,6 +254,17 @@ def Convolve(input: tensor, weight: tensor):
     weight_dimensions = weight.shape
     Output_Tensor = tensor(())
     "*** YOUR CODE HERE ***"
+
+    weight_height, weight_width = weight_dimensions
+    output_height = input_tensor_dimensions[0] - weight_height + 1
+    output_width = input_tensor_dimensions[1] - weight_width + 1
+
+    
+    Output_Tensor = zeros((output_height, output_width))
+    for i in range(weight_height):
+        for j in range(weight_width):
+            shifted_input = input[i:i + output_height, j:j + output_width]
+            Output_Tensor = Output_Tensor + weight[i, j] * shifted_input
 
     "*** End Code ***"
     return Output_Tensor
@@ -242,6 +290,9 @@ class DigitConvolutionalModel(Module):
         self.convolution_weights = Parameter(ones((3, 3)))
         """ YOUR CODE HERE """
 
+        self.layer1 = Linear(26 * 26, 128)
+        self.layer2 = Linear(128, output_size)
+
 
     def forward(self, x):
         """
@@ -254,6 +305,10 @@ class DigitConvolutionalModel(Module):
         )
         x = x.flatten(start_dim=1)
         """ YOUR CODE HERE """
+
+        x = relu(self.layer1(x))
+
+        return self.layer2(x)
 
 
 class Attention(Module):
@@ -294,3 +349,13 @@ class Attention(Module):
 
         """YOUR CODE HERE"""
 
+        K = self.k_layer(input)
+        Q = self.q_layer(input)
+        V = self.v_layer(input)
+
+        M = matmul(Q, movedim(K, 1, 2)) / self.layer_size ** 0.5
+
+        
+        M = M.masked_fill(self.mask[:,:,:T,:T] == 0, float('-inf'))[0]
+
+        return matmul(softmax(M, dim=-1), V)

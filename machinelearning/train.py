@@ -32,6 +32,16 @@ def train_perceptron(model, dataset):
         dataloader = DataLoader(dataset, batch_size=1, shuffle=True)
         "*** YOUR CODE HERE ***"
 
+        converged = False
+        while not converged:
+            converged = True
+            for batch in dataloader:
+                x, label = batch['x'], batch['label']
+                if model.get_prediction(x) != label.item():
+                    model.w += label * x
+                    converged = False
+        
+
 
 def train_regression(model, dataset):
     """
@@ -49,6 +59,23 @@ def train_regression(model, dataset):
         
     """
     "*** YOUR CODE HERE ***"
+    dataloader = DataLoader(dataset, batch_size=20, shuffle=True)
+    optimizer = optim.Adam(model.parameters(), lr=0.001)
+    
+    for epoch in range(1000):
+        total_loss = 0
+        for batch in dataloader:
+            x, label = batch['x'], batch['label']
+            optimizer.zero_grad()
+            loss = regression_loss(model(x), label)
+            loss.backward()
+            optimizer.step()
+            total_loss += loss.item()
+
+        if total_loss / len(dataloader) < 0.005:
+            break
+
+
 
 
 def train_digitclassifier(model, dataset):
@@ -57,6 +84,19 @@ def train_digitclassifier(model, dataset):
     """
     model.train()
     """ YOUR CODE HERE """
+
+    dataloader = DataLoader(dataset, batch_size=100, shuffle=True)
+    optimizer = optim.Adam(model.parameters(), lr=0.001)
+
+    for epoch in range(10):
+        for batch in dataloader:
+            x, label = batch['x'], batch['label']
+            optimizer.zero_grad()
+            loss = digitclassifier_loss(model(x), label)
+            loss.backward()
+            optimizer.step()
+        if dataset.get_validation_accuracy() >= 0.98:
+            break
 
 
 def train_languageid(model, dataset):
@@ -76,6 +116,18 @@ def train_languageid(model, dataset):
     model.train()
     "*** YOUR CODE HERE ***"
 
+    dataloader = DataLoader(dataset, batch_size=64, shuffle=True)
+    optimizer = optim.Adam(model.parameters(), lr=0.001)
+    for epoch in range(20):
+        for batch in dataloader:
+            x, label = movedim(batch['x'], 0, 1), batch['label']
+            optimizer.zero_grad()
+            loss = languageid_loss(model(x), label)
+            loss.backward()
+            optimizer.step()
+        if dataset.get_validation_accuracy() >= 0.86:
+            break
+
 
 
 def Train_DigitConvolution(model, dataset):
@@ -83,3 +135,16 @@ def Train_DigitConvolution(model, dataset):
     Trains the model.
     """
     """ YOUR CODE HERE """
+
+    dataloader = DataLoader(dataset, batch_size=32, shuffle=True)
+    optimizer = optim.Adam(model.parameters(), lr=0.001)
+
+    for epoch in range(10):
+        for batch in dataloader:
+            x, label = batch['x'], batch['label']
+            optimizer.zero_grad()
+            loss = digitconvolution_Loss(model(x), label)
+            loss.backward()
+            optimizer.step()
+        if dataset.get_validation_accuracy() >= 0.90:
+            break
