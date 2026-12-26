@@ -50,7 +50,7 @@ python autograder.py -q q1 --no-graphics
 
 ## Question 2: Non-linear Regression
 
-For this question, you will train a neural network to approximate [-2π, 2π].
+For this question, you will train a neural network to approximate $\sin(x)$ over $[-2\pi, 2\pi]$.
 
 You will need to complete the implementation of the `RegressionModel` class in `models.py`, the `train_regression` method in `train.py`, and the `regression_loss` method in `losses.py`. For this problem, a relatively simple architecture should suffice. Use `mse_loss` as your loss.
 
@@ -116,7 +116,10 @@ h_2 = f(h_1, x_1)
 This pattern continues for all letters in the input word, where the hidden state at each step summarizes all the letters the network has processed thus far:
 
 ```math
-h_3 = f(h_2, x_2) \\ \vdots
+\begin{gathered}
+h_3 = f(h_2, x_2) \cr
+\vdots
+\end{gathered}
 ```
 
 Throughout these computations, the function $f(\cdot, \cdot)$ is the same piece of neural network and uses the same trainable parameters; $f_{\text{initial}}$ will also share some of the same parameters as $f(\cdot, \cdot)$. In this way, the parameters used when processing words of different length are all shared. You can implement this using a for loop over the provided inputs `xs`, where each iteration of the loop computes either $f_{\text{initial}}$ or $f$.
@@ -164,10 +167,10 @@ python autograder.py -q q4
 Oftentimes when training a neural network, it becomes necessary to use layers more advanced than the simple Linear layers that you’ve been using. One common type of layer is a Convolutional Layer. Convolutional layers make it easier to take spatial information into account when training on multi-dimentional inputs. For example, consider the following Input:
 
 ```math
-Input = \begin{bmatrix}
-x_{11} & x_{12} & x_{13} & \dots  & x_{1n} \\
-x_{21} & x_{22} & x_{23} & \dots  & x_{2n} \\
-\vdots & \vdots & \vdots & \ddots & \vdots \\
+\text{Input} = \begin{bmatrix}
+x_{11} & x_{12} & x_{13} & \dots  & x_{1n} \cr
+x_{21} & x_{22} & x_{23} & \dots  & x_{2n} \cr
+\vdots & \vdots & \vdots & \ddots & \vdots \cr
 x_{d1} & x_{d2} & x_{d3} & \dots  & x_{dn}
 \end{bmatrix}
 ```
@@ -175,8 +178,8 @@ x_{d1} & x_{d2} & x_{d3} & \dots  & x_{dn}
 If we were to use a linear layer, similar to what was done in Question 2, in order to feed this input into your neural network you would have to flatten it into the following form:
 
 ```math
-Input = \begin{bmatrix}
-x_{11} & x_{12} & x_{13} & \dots  & x_{1n} \dots x_{dn}\\
+\text{Input} = \begin{bmatrix}
+x_{11} & x_{12} & x_{13} & \dots & x_{1n} & \dots & x_{dn}
 \end{bmatrix}
 ```
 
@@ -185,8 +188,8 @@ But in some problems, such as image classification, it’s a lot easier to recog
 Rather than having a weight be a 1-dimentional vector, a 2d Convolutional layer would store a weight as a 2d matrix:
 
 ```math
-Weights = \begin{bmatrix}
-w_{11} & w_{12}\\
+\text{Weights} = \begin{bmatrix}
+w_{11} & w_{12} \cr
 w_{21} & w_{22}
 \end{bmatrix}
 ```
@@ -196,10 +199,10 @@ And when given some input, the layer then convolves the input matrix with the ou
 A 2d convolution can be defined as follows:
 
 ```math
-Output = \begin{bmatrix}
-a_{11} & a_{12} & a_{13} & \dots  & a_{1n} \\
-a_{21} & a_{22} & a_{23} & \dots  & a_{2n} \\
-\vdots & \vdots & \vdots & \ddots & \vdots \\
+\text{Output} = \begin{bmatrix}
+a_{11} & a_{12} & a_{13} & \dots  & a_{1n} \cr
+a_{21} & a_{22} & a_{23} & \dots  & a_{2n} \cr
+\vdots & \vdots & \vdots & \ddots & \vdots \cr
 a_{d1} & a_{d2} & a_{d3} & \dots  & a_{dn}
 \end{bmatrix}
 ```
@@ -208,8 +211,8 @@ Where $a_{ij}$ is created by performing an element wise multiplication of the We
 
 ```math
 \begin{bmatrix}
-x_{22} & x_{23} \\
-x_{32} & x_{33}\\
+x_{22} & x_{23} \cr
+x_{32} & x_{33}
 \end{bmatrix}
 ```
 
@@ -217,12 +220,12 @@ to get
 
 ```math
 \begin{bmatrix}
-x_{22} * w_{11} & x_{23} * w_{12} \\
-x_{32} * w_{21} & x_{33} * w_{22}\\
+x_{22} \cdot w_{11} & x_{23} \cdot w_{12} \cr
+x_{32} \cdot w_{21} & x_{33} \cdot w_{22}
 \end{bmatrix}
 ```
 
-before taking the sum of this matrix $a_{22} = x_{22} \ast w_{11} + x_{23} \ast w_{12} + x_{32} \ast w_{21} + x_{33} \ast w_{22}$
+before taking the sum of this matrix $a_{22} = x_{22} \cdot w_{11} + x_{23} \cdot w_{12} + x_{32} \cdot w_{21} + x_{33} \cdot w_{22}$.
 
 Sometimes when applying a convolution, the Input matrix is padded with $0$’s to ensure that the output and input matrix can be the same size. However, in this question that is not required. As a result, your output matrix should be smaller than your input matrix.
 
@@ -239,7 +242,7 @@ In this question, your Convolutional Network will likely run a bit slowly, this 
 Attention is a relatively new concept in machine learning used in tasks such as natural language processing to, in theory, help neural networks learn to prioritize the important parts of a piece of text. In this question, we will implement a type of attention mechanism called “Scaled Dot-Product Attention” which is given by the following formula.
 
 ```math
-\text{softmax}(M(\frac{(Q)(K)^{T}}{\sqrt d_{k}}))(V)
+\text{softmax}\left(M\left(\frac{(Q)(K)^{T}}{\sqrt{d_{k}}}\right)\right)(V)
 ```
 
 Here, $Q, K, V$ are all input matrices, not necessarily vectors. In our case, we will let $Q$, $K$, and $V$ all be equal to the input matrix with a linear layer applied to them, for reasons that will be seen in the next question. The pytorch function `matmul` will have to be used to multiply them. Additionally, $d_{k}$ is the layer size that’s being used. Finally, the notation $A^{T}$ is used to indicate taking the transpose of a matrix. This can be done by switching the 2nd and 3rd dimentions of a matrix using `movedim` as was done in question 4.
