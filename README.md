@@ -11,7 +11,7 @@
 
 My solutions to Project 5 (Machine Learning) from UC Berkeley's CS 188, Fall 2026. The project uses PyTorch to build a perceptron and neural networks for regression, digit classification, and language identification, along with a convolutional network and an attention layer.
 
-To view the full project requirements, clone the repo and open [`project_requirements.html`](project_requirements.html) in a browser.
+To view the full project requirements, clone the repo and open `project_requirements.html` in a browser.
 
 
 
